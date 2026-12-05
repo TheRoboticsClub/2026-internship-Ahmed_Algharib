@@ -48,35 +48,33 @@ description: "Reviewing Behaviour Cloning architectures, relevant manipulation l
 
 ## 1. Relevant Literature
 
-| **Paper** | **Connection to our approach** | **Limitation** |
-| --- | --- | --- |
-| **Jung & Kim (2021) – Hybrid Imitation Learning Framework** | Uses a state-based method and automatically generated manipulation demonstrations. | Uses a teleoperated Jaco hand and an FSM-based model-driven expert. In an FSM, the expert moves between predefined states based on specific conditions. In our approach, we use a scripted, waypoint-based MoveIt expert to plan and execute the pick-and-place sequence. We also randomize the robot base and object/target positions when collecting demonstrations. So, the expert process and the way we generate our dataset are different. |
-| **Tsinganos et al. (2022) – Behavior Policy Learning** | Explores EE, object and target positions, distances, gripper state, and task-space velocity for pick-and-place BC. It also compares four BC approaches, helping us understand their performance under different task representations. | Uses a model-based expert and mainly absolute position inputs. Unlike our relative task-based approach, its representation depends on the robot's reference frame and can be less suitable when the robot base changes. |
-| **Makány & Galambos (2025) – Synthetic Expert Demonstrations in Digital Twins** | Uses a digital twin and motion planning to generate robotic pick-and-place demonstrations. | Uses a different expert-generation and input setup. It is useful as a future reference for exploring motion-planning-based demonstration generation. Its determinism should be verified rather than assumed. |
-| **End-Effector Obstacle-Avoidance Trajectory Planning (2026)** | Supports relative EE-to-goal and EE-to-obstacle representations for state-based learning, similar to our supervised learning approach. | Uses RRT-based expert planning rather than our scripted waypoint-based method. I remember that RRT planning can take a lot of time when collecting demonstrations, which slows down dataset generation. Prof. José advised me to avoid this approach for our current data collection. |
+| Paper | Connection to our approach | Limitation |
+|:---|:---|:---|
+| **Jung & Kim (2021) – Hybrid Imitation Learning Framework** | Uses a state-based method and automatically generated manipulation demonstrations. | Uses a teleoperated Jaco hand and an FSM-based model-driven expert.<br><br>In an FSM, the expert moves between predefined states based on specific conditions.<br><br>In our approach, we use a scripted, waypoint-based MoveIt expert to plan and execute the pick-and-place sequence.<br><br>We also randomize the robot base and object/target positions when collecting demonstrations.<br><br>So, the expert process and the way we generate our dataset are different. |
+| **Tsinganos et al. (2022) – Behavior Policy Learning** | Explores EE, object and target positions, distances, gripper state, and task-space velocity for pick-and-place BC.<br><br>It also compares four BC approaches, helping us understand their performance under different task representations. | Uses a model-based expert and mainly absolute position inputs.<br><br>Unlike our relative task-based approach, its representation depends on the robot's reference frame and can be less suitable when the robot base changes. |
+| **Makány & Galambos (2025) – Synthetic Expert Demonstrations in Digital Twins** | Uses a digital twin and motion planning to generate robotic pick-and-place demonstrations. | Uses a different expert-generation and input setup.<br><br>It is useful as a future reference for exploring motion-planning-based demonstration generation.<br><br>Its determinism should be verified rather than assumed. |
+| **End-Effector Obstacle-Avoidance Trajectory Planning (2026)** | Supports relative EE-to-goal and EE-to-obstacle representations for state-based learning, similar to our supervised learning approach. | Uses RRT-based expert planning rather than our scripted waypoint-based method.<br><br>I remember that RRT planning can take a lot of time when collecting demonstrations, which slows down dataset generation.<br><br>Prof.<br><br>José advised me to avoid this approach for our current data collection. |
 | **Skoglund et al. (2007) – Hand State Approach to Imitation** | Provides background on hand/object relationships in industrial manipulation. | Uses human demonstrations rather than our scripted expert, similar to the limitation of the first paper. |
-
 ## 2. Potential Future References
 
-| **Paper** | **Connection to our approach** | **Limitation** |
-| --- | --- | --- |
+| Paper | Connection to our approach | Limitation |
+|:---|:---|:---|
 | **Mandlekar et al. (2022) – RoboMimic** | Provides BC and BC-RNN architectures and a useful perspective for developing our future benchmarks. | Primarily studies offline human demonstrations and includes observation representations different from our relative, randomized setup. |
-| **Diffusion Policy (2023)** | A potential future method for learning action sequences. | More complex than our initial state-based BC baseline. We are initially avoiding this direction by starting with a deterministic expert and state-based observations. |
+| **Diffusion Policy (2023)** | A potential future method for learning action sequences. | More complex than our initial state-based BC baseline.<br><br>We are initially avoiding this direction by starting with a deterministic expert and state-based observations. |
 | **PaPA – Pick-and-Place Anything** | A foundation-model direction for automated task understanding and demonstration generation. | Uses vision-based observations and a two-finger gripper, unlike our state-based suction setup. |
-
 ## 3. Initial Input Selection
 
-| **Input feature** | **Dimension** | **Why included** |
-| --- | ---: | --- |
+| Input feature | Dimension | Why included |
+|:---|:---:|:---|
 | Joint positions | 6 | Describe the robot's current configuration. |
 | Joint velocities | 6 | Capture the robot's current motion. |
 | EE-object relative position | 3 | Indicate the object's location relative to the EE, which suits our randomized expert method. |
 | EE-object relative orientation | 6 | Capture the orientation needed for suction alignment and handle changes in object orientation. |
 | EE-target relative position | 3 | Indicate the target location relative to the EE, following the same reasoning as the EE-object relative position. |
-| EE-target relative orientation | 6 | Not yet fully decided. It may be unnecessary because we do not need to rotate the object perfectly during final placement, particularly for a cube. We should evaluate whether it adds useful information or causes overfitting. |
+| EE-target relative orientation | 6 | Not yet fully decided.<br><br>It may be unnecessary because we do not need to rotate the object perfectly during final placement, particularly for a cube.<br><br>We should evaluate whether it adds useful information or causes overfitting. |
 | Suction state / vacuum pressure | 1 | Indicates whether the object has been successfully grasped and provides information about the suction state. |
-| Simulator-only attachment state | 1 | Indicates whether the object is attached to the EE in the simulation. It is currently available in our dataset; its use on a real robot will depend on the availability of an equivalent signal. |
-| Force/Torque (F/T) | 6 | Can provide contact and interaction information during grasping and placement. However, it should be included after validating sensor readings and their consistency. |
+| Simulator-only attachment state | 1 | Indicates whether the object is attached to the EE in the simulation.<br><br>It is currently available in our dataset; its use on a real robot will depend on the availability of an equivalent signal. |
+| Force/Torque (F/T) | 6 | Can provide contact and interaction information during grasping and placement.<br><br>However, it should be included after validating sensor readings and their consistency. |
 | Absolute EE, object, and target positions | — | Excluded initially because relative coordinates better match our relative expert representation and accommodate variations in robot-base and object positions. |
 
 **Initial observation:**
@@ -88,19 +86,18 @@ o_t = [q_t,\dot q_t,{}^{EE}T_O,{}^{EE}T_G,s_t,a_t]
 Where \(s_t\) represents the suction state and \(a_t\) represents the simulator attachment state.
 
 **Total: 32 candidate features**, assuming 6D continuous rotation representations and one scalar for each state. This excludes F/T measurements, which remain subject to sensor validation. The inclusion of relative orientations also remains subject to experimentation, and the final configuration must be verified against the dataset schema.
-
 ## 4. Potential Future Inputs and Excluded Features
 
-| **Input / feature** | **Decision** | **Reason** |
-| --- | --- | --- |
-| Temporal history | Future input | Assists in distinguishing task stages and capturing information that a single observation cannot represent. It is also important for our digital-twin-based and real-to-sim policy. |
-| Time-related inputs (episode time, phase time, task-phase encoding) | Future input | Could provide additional information about task progression and manipulation stages. I think this is particularly important in industrial environments, where time is directly related to cost. |
-| EE linear and angular velocity | To be evaluated | Could provide additional task-space motion information. However, we already have joint velocities, so I am not sure whether these additional inputs are necessary. |
-| Object velocity | To be evaluated | Could capture object movement during manipulation. However, I think it might cause overfitting or be redundant because we already use joint velocities. I have not made a final decision about this yet. |
-| Object mass and physical properties | To be evaluated | Could support adaptation to objects with different physical characteristics. From my perspective, this could assist with wrench and F/T interpretation. However, I think it would require a mass sensor and could help increase the robot's operating lifetime and support predictive maintenance. |
-| EE-obstacle relative position and obstacle dimensions | Future input | I do not think this is very suitable for our current approach because we are using state-based observations, and I am not sure that this is the best way to handle dynamic obstacles in industrial environments. However, obstacle information does not necessarily require vision; it could also come from the simulator or the planning scene. I will keep this for future exploration. |
-| Energy-based features | Future exploration | Could be investigated if interaction dynamics and physical constraints become a focus of the project. They could also be added as new deterministic inputs to the expert for energy optimization. |
-| Raw images | Excluded initially | Our current approach is state-based and does not require visual feature extraction. Vision can be explored in a later extension. |
+| Input / feature | Decision | Reason |
+|:---|:---|:---|
+| Temporal history | Future input | Assists in distinguishing task stages and capturing information that a single observation cannot represent.<br><br>It is also important for our digital-twin-based and real-to-sim policy. |
+| Time-related inputs (episode time, phase time, task-phase encoding) | Future input | Could provide additional information about task progression and manipulation stages.<br><br>I think this is particularly important in industrial environments, where time is directly related to cost. |
+| EE linear and angular velocity | To be evaluated | Could provide additional task-space motion information.<br><br>However, we already have joint velocities, so I am not sure whether these additional inputs are necessary. |
+| Object velocity | To be evaluated | Could capture object movement during manipulation.<br><br>However, I think it might cause overfitting or be redundant because we already use joint velocities.<br><br>I have not made a final decision about this yet. |
+| Object mass and physical properties | To be evaluated | Could support adaptation to objects with different physical characteristics.<br><br>From my perspective, this could assist with wrench and F/T interpretation.<br><br>However, I think it would require a mass sensor and could help increase the robot's operating lifetime and support predictive maintenance. |
+| EE-obstacle relative position and obstacle dimensions | Future input | I do not think this is very suitable for our current approach because we are using state-based observations, and I am not sure that this is the best way to handle dynamic obstacles in industrial environments.<br><br>However, obstacle information does not necessarily require vision; it could also come from the simulator or the planning scene.<br><br>I will keep this for future exploration. |
+| Energy-based features | Future exploration | Could be investigated if interaction dynamics and physical constraints become a focus of the project.<br><br>They could also be added as new deterministic inputs to the expert for energy optimization. |
+| Raw images | Excluded initially | Our current approach is state-based and does not require visual feature extraction.<br><br>Vision can be explored in a later extension. |
 | Absolute Cartesian positions | Excluded initially | Less compatible with our relative expert representation and randomized robot-base positions, due to the same issue of generating absolute-coordinate datasets. |
 
 The initial baseline will therefore focus on **robot configuration, motion, relative grasping and placement geometry, and suction/attachment states**. Additional sensing, temporal information, and obstacle-aware features can be introduced in later experiments.
