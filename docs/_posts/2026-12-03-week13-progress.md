@@ -48,26 +48,60 @@ description: "Reviewing Behaviour Cloning architectures, relevant manipulation l
 
 ## 1. Relevant Literature
 
-| **Paper** | **Connection to our approach** | **Limitation** |
-| --- | --- | --- |
-| **Jung & Kim (2021) – Hybrid Imitation Learning Framework** | Uses a state-based method and automatically generated manipulation demonstrations. | Uses a teleoperated Jaco hand and an FSM-based model-driven expert. In an FSM, the expert moves between predefined states based on specific conditions. In our approach, we use a scripted, waypoint-based MoveIt expert to plan and execute the pick-and-place sequence. We also randomize the robot base and object/target positions when collecting demonstrations. So, the expert process and the way we generate our dataset are different. |
-| **Tsinganos et al. (2022) – Behavior Policy Learning** | Explores EE, object and target positions, distances, gripper state, and task-space velocity for pick-and-place BC. It also compares four BC approaches, helping us understand their performance under different task representations. | Uses a model-based expert and mainly absolute position inputs. Unlike our relative task-based approach, its representation depends on the robot's reference frame and can be less suitable when the robot base changes. |
-| **Makány & Galambos (2025) – Synthetic Expert Demonstrations in Digital Twins** | Uses a digital twin and motion planning to generate robotic pick-and-place demonstrations. | Uses a different expert-generation and input setup. It is useful as a future reference for exploring motion-planning-based demonstration generation. Its determinism should be verified rather than assumed. |
-| **End-Effector Obstacle-Avoidance Trajectory Planning (2026)** | Supports relative EE-to-goal and EE-to-obstacle representations for state-based learning, similar to our supervised learning approach. | Uses RRT-based expert planning rather than our scripted waypoint-based method. I remember that RRT planning can take a lot of time when collecting demonstrations, which slows down dataset generation. Prof. José advised me to avoid this approach for our current data collection. |
-| **Skoglund et al. (2007) – Hand State Approach to Imitation** | Provides background on hand/object relationships in industrial manipulation. | Uses human demonstrations rather than our scripted expert, similar to the limitation of the first paper. |
+### Jung & Kim (2021) – Hybrid Imitation Learning Framework
+
+| Connection to our approach | Limitation |
+|:---|:---|
+| Uses a state-based method and automatically generated manipulation demonstrations. | Uses a teleoperated Jaco hand and an FSM-based model-driven expert. In an FSM, the expert moves between predefined states based on specific conditions. In our approach, we use a scripted, waypoint-based MoveIt expert to plan and execute the pick-and-place sequence. We also randomize the robot base and object/target positions when collecting demonstrations. So, the expert process and the way we generate our dataset are different. |
+
+### Tsinganos et al. (2022) – Behavior Policy Learning
+
+| Connection to our approach | Limitation |
+|:---|:---|
+| Explores EE, object and target positions, distances, gripper state, and task-space velocity for pick-and-place BC. It also compares four BC approaches, helping us understand their performance under different task representations. | Uses a model-based expert and mainly absolute position inputs. Unlike our relative task-based approach, its representation depends on the robot's reference frame and can be less suitable when the robot base changes. |
+
+### Makány & Galambos (2025) – Synthetic Expert Demonstrations in Digital Twins
+
+| Connection to our approach | Limitation |
+|:---|:---|
+| Uses a digital twin and motion planning to generate robotic pick-and-place demonstrations. | Uses a different expert-generation and input setup. It is useful as a future reference for exploring motion-planning-based demonstration generation. Its determinism should be verified rather than assumed. |
+
+### End-Effector Obstacle-Avoidance Trajectory Planning (2026)
+
+| Connection to our approach | Limitation |
+|:---|:---|
+| Supports relative EE-to-goal and EE-to-obstacle representations for state-based learning, similar to our supervised learning approach. | Uses RRT-based expert planning rather than our scripted waypoint-based method. I remember that RRT planning can take a lot of time when collecting demonstrations, which slows down dataset generation. Prof. José advised me to avoid this approach for our current data collection. |
+
+### Skoglund et al. (2007) – Hand State Approach to Imitation
+
+| Connection to our approach | Limitation |
+|:---|:---|
+| Provides background on hand/object relationships in industrial manipulation. | Uses human demonstrations rather than our scripted expert, similar to the limitation of the first paper. |
 
 ## 2. Potential Future References
 
-| **Paper** | **Connection to our approach** | **Limitation** |
-| --- | --- | --- |
-| **Mandlekar et al. (2022) – RoboMimic** | Provides BC and BC-RNN architectures and a useful perspective for developing our future benchmarks. | Primarily studies offline human demonstrations and includes observation representations different from our relative, randomized setup. |
-| **Diffusion Policy (2023)** | A potential future method for learning action sequences. | More complex than our initial state-based BC baseline. We are initially avoiding this direction by starting with a deterministic expert and state-based observations. |
-| **PaPA – Pick-and-Place Anything** | A foundation-model direction for automated task understanding and demonstration generation. | Uses vision-based observations and a two-finger gripper, unlike our state-based suction setup. |
+### Mandlekar et al. (2022) – RoboMimic
+
+| Connection to our approach | Limitation |
+|:---|:---|
+| Provides BC and BC-RNN architectures and a useful perspective for developing our future benchmarks. | Primarily studies offline human demonstrations and includes observation representations different from our relative, randomized setup. |
+
+### Diffusion Policy (2023)
+
+| Connection to our approach | Limitation |
+|:---|:---|
+| A potential future method for learning action sequences. | More complex than our initial state-based BC baseline. We are initially avoiding this direction by starting with a deterministic expert and state-based observations. |
+
+### PaPA – Pick-and-Place Anything
+
+| Connection to our approach | Limitation |
+|:---|:---|
+| A foundation-model direction for automated task understanding and demonstration generation. | Uses vision-based observations and a two-finger gripper, unlike our state-based suction setup. |
 
 ## 3. Initial Input Selection
 
-| **Input feature** | **Dimension** | **Why included** |
-| --- | ---: | --- |
+| Input feature | Dimension | Why included |
+|:---|:---:|:---|
 | Joint positions | 6 | Describe the robot's current configuration. |
 | Joint velocities | 6 | Capture the robot's current motion. |
 | EE-object relative position | 3 | Indicate the object's location relative to the EE, which suits our randomized expert method. |
@@ -91,8 +125,8 @@ Where \(s_t\) represents the suction state and \(a_t\) represents the simulator 
 
 ## 4. Potential Future Inputs and Excluded Features
 
-| **Input / feature** | **Decision** | **Reason** |
-| --- | --- | --- |
+| Input / feature | Decision | Reason |
+|:---|:---|:---|
 | Temporal history | Future input | Assists in distinguishing task stages and capturing information that a single observation cannot represent. It is also important for our digital-twin-based and real-to-sim policy. |
 | Time-related inputs (episode time, phase time, task-phase encoding) | Future input | Could provide additional information about task progression and manipulation stages. I think this is particularly important in industrial environments, where time is directly related to cost. |
 | EE linear and angular velocity | To be evaluated | Could provide additional task-space motion information. However, we already have joint velocities, so I am not sure whether these additional inputs are necessary. |
