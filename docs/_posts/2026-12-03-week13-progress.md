@@ -4,6 +4,7 @@ date: 2026-12-03 00:00:00 +0200
 categories: [Internship]
 tags: [imitation-learning, behaviour-cloning, robotics, ur5e, moveit2, literature-review]
 description: "Reviewing Behaviour Cloning architectures, relevant manipulation literature, and the initial observation features for the UR5e pick-and-place approach."
+math: true
 ---
 
 ### Exploring Behaviour Cloning Architectures: From Baselines to Advanced Approaches
@@ -81,9 +82,17 @@ description: "Reviewing Behaviour Cloning architectures, relevant manipulation l
 
 **Initial observation:**
 
-\[
-o_t = [q_t,\dot q_t,{}^{EE}T_O,{}^{EE}T_G,s_t,a_t]
-\]
+$$
+o_t =
+\left[
+q_t,\;
+\dot{q}_t,\;
+{}^{EEF}\!T_O,\;
+{}^{EEF}\!T_G,\;
+s_t,\;
+a_t
+\right]
+$$
 
 Where \(s_t\) represents the suction state and \(a_t\) represents the simulator attachment state.
 
