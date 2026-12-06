@@ -1,0 +1,28 @@
+---
+---
+
+@use 'main
+{%- if jekyll.environment == 'production' -%}
+  .bundle
+{%- endif -%}
+';
+
+/* Custom table formatting */
+
+.content .table-wrapper {
+  overflow-x: visible;
+}
+
+.content .table-wrapper > table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.content .table-wrapper > table th,
+.content .table-wrapper > table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  vertical-align: top;
+}
