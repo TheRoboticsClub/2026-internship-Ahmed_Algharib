@@ -144,11 +144,15 @@ Our task involves sequential Cartesian movements: approach, grasp, lift, transfe
 We want the policy to predict the next movement relative to the current EE pose rather than an absolute position or complete robot configuration.
 
 We propose a 7D action:
-
-[\
-a_t=[\Delta p_t,\Delta r_t,u\_{\text{suction},t}]\
-]
-
+$$
+a_t =
+\begin{bmatrix}
+\Delta p_t \\
+\Delta r_t \\
+u_{\text{suction},t}
+\end{bmatrix}
+\in \mathbb{R}^{7}
+$$
 - (\Delta p_t): 3D translation increment.
 - (\Delta r_t): 3D rotation increment.
 - (u\_{\text{suction},t}): suction command.
