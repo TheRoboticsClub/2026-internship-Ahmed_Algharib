@@ -112,3 +112,118 @@ Where \(s_t\) represents the suction state and \(a_t\) represents the simulator 
 | Absolute Cartesian positions | Excluded initially | Less compatible with our relative expert representation and randomized robot-base positions, due to the same issue of generating absolute-coordinate datasets. |
 
 The initial baseline will therefore focus on **robot configuration, motion, relative grasping and placement geometry, and suction/attachment states**. Additional sensing, temporal information, and obstacle-aware features can be introduced in later experiments.
+
+## Selecting the Behaviour Cloning Action Representation (Output Design)
+
+Before exploring different BC architectures, such as MLP, recurrent BC, and Diffusion Policy, we first need to define a consistent action representation to establish a baseline and compare different approaches.
+
+First, we need to audit the dataset:
+
+- Does it contain executed EE positions and orientations?
+- Are EE poses available at every observation?
+- Does it record suction commands or feedback?
+- Are observations and actions synchronized?
+- What reference frames does the expert use?
+- What is the action execution frequency?
+
+### 1. What should the policy predict?
+
+| Representation                      | Why we do not select it initially                                                                  |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Joint positions                     | Do not directly represent Cartesian movement and orientation.                                      |
+| Joint velocities                    | Depend on controller frequency and robot configuration; prediction errors can accumulate.          |
+| Absolute EE position                | Does not explicitly represent orientation, which is important for grasping and obstacle avoidance. |
+| Future EE pose                      | Requires conversion into a relative movement using the current EE pose.                            |
+| Movement direction                  | Does not specify movement distance or orientation.                                                 |
+| Action sequences (Diffusion Policy) | Better explored after establishing a single-step BC baseline.                                      |
+
+### 2. Why do we prefer delta EE pose?
+
+Our task involves sequential Cartesian movements: approach, grasp, lift, transfer, place, and retreat.
+
+We want the policy to predict the next movement relative to the current EE pose rather than an absolute position or complete robot configuration.
+
+We propose a 7D action:
+
+[\
+a_t=[\Delta p_t,\Delta r_t,u\_{\text{suction},t}]\
+]
+
+- (\Delta p_t): 3D translation increment.
+- (\Delta r_t): 3D rotation increment.
+- (u\_{\text{suction},t}): suction command.
+
+Both pose increments are expressed relative to the current EE frame.
+
+We prefer this representation because it:
+
+1. Directly describes the required Cartesian movement.
+2. Supports closed-loop execution: predict, execute, observe, and predict again.
+3. Combines translation, orientation, and suction in one action space.
+4. Allows the controller and IK solver to handle robot kinematics.
+5. Reduces dependence on absolute positions through relative movement.
+
+### 3. Future Work: Action-Sequence Prediction
+
+After establishing the single-step BC baseline, we can explore recurrent BC and Diffusion Policy.
+
+Instead of predicting one action at a time, Diffusion Policy predicts a sequence of future actions (action chunks). This may improve temporal consistency and reduce compounding execution errors.
+
+Importantly, action chunking can use the same delta EE pose representation.
+
+### 4. Next Steps
+
+1. Audit dataset completeness, reference frames, timing, and synchronization.
+2. Reconstruct delta translation and rotation from consecutive EE poses.
+3. Validate action labels and suction-command alignment.
+4. Train an initial MLP BC baseline.
+5. Evaluate closed-loop execution and task success.
+6. Compare recurrent BC and Diffusion Policy if temporal limitations are observed.
+
+Our timing experiment showed approximately 100 Hz controller feedback but only 20 Hz EE transform updates. Therefore, the 100 Hz episode remains diagnostic, and 50 Hz is still provisional pending synchronization validation.
+
+**Current decision:** Start with single-step delta EE pose and suction as the BC output. Establish a reliable MLP baseline before exploring more advanced architectures and action-sequence prediction.
+
+### 4. Dataset Audit and Timing Validation
+
+Before generating the BC training dataset, we performed a timing and synchronization audit of the UR5e expert demonstration.
+
+The expert successfully completed the full task sequence: approach, grasp, lift, transfer, place, and retreat. The diagnostic episode also passed the dataset audit and loader checks.
+
+However, the recorded streams operate at different frequencies:
+
+| Component                          | Observed frequency |
+| ---------------------------------- | ------------------ |
+| Controller feedback                | 100 Hz             |
+| Joint, wrench, and contact streams | 95–96 Hz           |
+| Free-object pose                   | 46.9 Hz            |
+| EE transform                       | 19.7 Hz            |
+
+The observation intervals were 10 ms median and 22 ms maximum. However, the EE transform source only updates at approximately 20 Hz.
+
+Additional synchronization checks showed:
+
+- Object poses were repeated across 51.1% of observations at 100 Hz.
+- This decreased to 4.7% when taking every other observation for the 50 Hz comparison.
+- EE transform age was 27 ms median and 49 ms at the 95th percentile.
+- EE transform age exceeded 20 ms on approximately 62% of observations.
+
+These results reveal an important limitation: although the controller operates at 100 Hz, the EE pose source does not provide sufficiently frequent updates for reliable 100 Hz delta-pose reconstruction.
+
+Therefore, the 100 Hz episode remains diagnostic only and is not approved as training data. The 50 Hz configuration is still provisional because the EE transform synchronization also needs to be validated at this frequency.
+
+The build succeeded, and all 69 tests passed.
+
+### 5. Next Steps Based on the Audit
+
+Based on these results, we need to address the following points before collecting the main BC dataset:
+
+1. **EE pose source:** Investigate the 20 Hz transform update rate and improve the availability of executed EE poses.
+2. **Synchronization:** Repeat the timing audit after addressing the EE pose update limitation.
+3. **Action reconstruction:** Validate delta translation and rotation calculations using consecutive synchronized EE poses.
+4. **Suction alignment:** Verify that suction commands are recorded and correctly aligned with observations and action transitions.
+5. **Frequency selection:** Validate 50 Hz as the provisional observation and action frequency before approving it for dataset collection.
+6. **Dataset collection:** Collect and audit demonstrations using the validated observation and action configuration.
+7. **BC baseline:** Train the initial MLP model and evaluate its closed-loop performance.
+
+**Current status:** The expert execution and dataset pipeline are functioning, but the EE transform update frequency and synchronization remain the main limitations before generating reliable delta-pose training labels.
