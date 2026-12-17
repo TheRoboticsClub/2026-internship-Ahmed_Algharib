@@ -1,3 +1,10 @@
+---
+title: "Weekly Progress – UR5e Behaviour Cloning"
+date: 2026-12-10 00:00:00 +0200
+categories: [Internship]
+tags: [imitation-learning, behaviour-cloning, robotics, ur5e, moveit2]
+math: true
+---
 # Weekly Progress – UR5e Behaviour Cloning
 
 ## 1. First Behaviour Cloning Baseline
